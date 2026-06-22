@@ -61,36 +61,127 @@ Chronicle is built incrementally across sessions. Each session adds capability w
 
 ---
 
-## Setup
+## Prerequisites
+
+- Python 3.11+ **or** Docker Desktop
+- A Gemini API key — get one free at [aistudio.google.com](https://aistudio.google.com)
+
+---
+
+## Option A — Run with Python
+
+### 1. Clone the repo
 
 ```bash
-# Clone and enter
 git clone https://github.com/waseemkhan606/phase4-session1.git
 cd phase4-session1/chronicle
+```
 
-# Install dependencies
+### 2. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# Add your Gemini API key
+> Requires: `aiohttp`, `pydantic`, `fastapi`, `uvicorn`, `google-generativeai`, `certifi`
+
+### 3. Add your Gemini API key
+
+```bash
 echo "GEMINI_API_KEY=your_key_here" > .env
 export $(cat .env | xargs)
 ```
 
----
-
-## Run
+### 4. Verify the session (must show 5/5)
 
 ```bash
-# Verify Session 11.2 (5/5 checks must pass)
 python agent.py
+```
 
-# Start the API
+Expected output:
+```
+╔══════════════════════════════════════════════════════╗
+║  Chronicle — Session 11.2 Verification               ║
+╚══════════════════════════════════════════════════════╝
+
+  Tiered VRAM Budget (S11.2 — per-agent precision):
+    ingestion    INT4   7B  →  3.3 GB weights + 2.0 GB KV = 5.3 GB
+    pattern      INT4   7B  →  3.3 GB weights + 2.0 GB KV = 5.3 GB
+    timeline     INT4   7B  →  3.3 GB weights + 2.0 GB KV = 5.3 GB
+    brutality    FP16   13B →  24.2 GB weights + 2.0 GB KV = 26.2 GB
+    synthesis    FP16   13B →  24.2 GB weights + 2.0 GB KV = 26.2 GB
+
+  Verification: 5/5 checks passed
+
+  ✓ All 5 agents have precision, model_size_b, gpu_tier assigned
+  ✓ Tiered VRAM budget < uniform FP16 budget
+  ✓ Survivability matrix: summarisation=INT4 safe, code_gen=FP16 required
+  ✓ Cost model returns 3 scenarios with positive annual savings
+  ✓ Calibration dataset: 30 samples across 5 Chronicle sources
+
+  ✓ Session 11.2 COMPLETE. Start the API: python api.py
+```
+
+### 5. Start the API
+
+```bash
 python api.py
-# → http://localhost:8000
-# → http://localhost:8000/docs  (Swagger UI)
+```
 
-# Open the dashboard
-open index.html
+- API: [http://localhost:8000](http://localhost:8000)
+- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Health check: [http://localhost:8000/health](http://localhost:8000/health)
+
+### 6. Open the dashboard
+
+```bash
+open index.html        # macOS
+xdg-open index.html    # Linux
+start index.html       # Windows
+```
+
+---
+
+## Option B — Run with Docker
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/waseemkhan606/phase4-session1.git
+cd phase4-session1/chronicle
+```
+
+### 2. Add your Gemini API key
+
+```bash
+echo "GEMINI_API_KEY=your_key_here" > .env
+```
+
+The `.env` file is read automatically by `docker-compose.yml` — no export needed.
+
+### 3. Build and start both services
+
+```bash
+docker compose up --build
+```
+
+This starts two containers:
+- **api** — FastAPI server built from `Dockerfile`, exposed on port `8000`
+- **ui** — nginx serving `index.html`, exposed on port `3000`
+
+### 4. Open in browser
+
+| Service | URL |
+|---------|-----|
+| Dashboard | [http://localhost:3000](http://localhost:3000) |
+| API | [http://localhost:8000](http://localhost:8000) |
+| Swagger UI | [http://localhost:8000/docs](http://localhost:8000/docs) |
+| Health check | [http://localhost:8000/health](http://localhost:8000/health) |
+
+### 5. Stop
+
+```bash
+docker compose down
 ```
 
 ---
@@ -185,12 +276,14 @@ Saves 15.8 GB vs the naive 5×7B-FP16 baseline (90 GB). Recommended GPU: A100-80
 ## Project Structure
 
 ```
-chronicle/
-├── agent.py          # Inference core: agents, VRAM budget, cost model, calibration
-├── api.py            # FastAPI gateway: 7 endpoints
-├── index.html        # Dashboard: chat panel + agent status + tiered VRAM + cost cards
-├── requirements.txt  # Python dependencies
-├── .env              # GEMINI_API_KEY (not committed)
-├── Dockerfile
-└── docker-compose.yml
+phase4-session1/             ← repo root
+├── README.md
+└── chronicle/
+    ├── agent.py             # Inference core: agents, VRAM budget, cost model, calibration
+    ├── api.py               # FastAPI gateway: 7 endpoints
+    ├── index.html           # Dashboard: chat + agent status + tiered VRAM + cost cards
+    ├── requirements.txt     # Python dependencies
+    ├── Dockerfile           # Builds the API service
+    ├── docker-compose.yml   # Starts API (port 8000) + UI via nginx (port 3000)
+    └── .env                 # GEMINI_API_KEY — create this, never committed
 ```
