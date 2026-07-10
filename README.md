@@ -83,7 +83,7 @@ cd phase4-session1/chronicle
 pip install -r requirements.txt
 ```
 
-> Requires: `aiohttp`, `pydantic`, `fastapi`, `uvicorn`, `google-generativeai`, `certifi`
+> Requires: `aiohttp`, `pydantic`, `fastapi`, `uvicorn`, `google-genai`, `certifi`
 
 ### 3. Add your Gemini API key
 

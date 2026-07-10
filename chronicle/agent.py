@@ -29,7 +29,7 @@ import json
 import os
 from typing import Optional
 from pydantic import BaseModel
-import google.generativeai as genai
+from google import genai
 
 # ── Configuration (Session 11.1 — unchanged) ─────────────────────
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -45,7 +45,7 @@ if not GEMINI_API_KEY:
         "Export it before running Chronicle."
     )
 
-genai.configure(api_key=GEMINI_API_KEY)
+genai_client = genai.Client(api_key=GEMINI_API_KEY)
 
 # ── Chronicle Agent Roles (Session 11.2 — EXTENDED) ──────────────
 # Session 11.1 left: 'role' and 'tier' keys per agent.
